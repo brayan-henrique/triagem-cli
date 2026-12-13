@@ -24,12 +24,30 @@ def extrair_tarefa(texto: str) -> TarefaExtraida:
     base_url = os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1")
 
     data_hoje = date.today().isoformat()
-    schema_json = json.dumps(TarefaExtraida.model_json_schema(), ensure_ascii=False)
+
+    exemplo_json = json.dumps(
+        {
+            "titulo": "Estudar capítulo 2",
+            "categoria": "estudo",
+            "prioridade": "alta",
+            "prazo": "2026-12-31",
+            "proxima_acao": "Abrir o livro na página 45",
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
 
     system_prompt = (
         f"Hoje é {data_hoje}.\n"
         "Você é um assistente de triagem de tarefas. Analise a frase do usuário e extraia as informações no formato JSON estrito.\n"
-        f"O JSON retornado DEVE seguir rigorosamente este JSON Schema:\n{schema_json}"
+        "Retorne APENAS um objeto JSON com os seguintes campos obrigatórios em português:\n"
+        "- titulo: string curta e clara (3 a 60 caracteres).\n"
+        '- categoria: exatamente uma entre "estudo", "trabalho", "pessoal", "projeto", "outro".\n'
+        '- prioridade: exatamente uma entre "baixa", "media", "alta".\n'
+        "- prazo: string no formato YYYY-MM-DD ou null se não houver data na frase.\n"
+        "- proxima_acao: primeiro passo prático e imediato (3 a 120 caracteres).\n\n"
+        "Use EXATAMENTE os nomes das chaves em português. Nunca traduza 'titulo' para 'title'.\n\n"
+        f"Exemplo de formato de saída esperado:\n{exemplo_json}"
     )
 
     try:
